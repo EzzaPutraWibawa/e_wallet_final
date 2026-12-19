@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OKANE - Desktop Financial Dashboard & Micro Saving</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Menghubungkan file CSS Eksternal -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden">
+
+    <div id="auth-container" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-indigo-900 via-slate-900 to-indigo-950 px-4">
+        <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8 border border-slate-100 transition-all duration-300">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-14 h-14 bg-indigo-600 rounded-xl text-white text-2xl shadow-lg shadow-indigo-200 mb-3">
+                    <i class="fa-solid fa-vault"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Selamat Datang di OKANE</h1>
+                <p class="text-sm text-slate-500 mt-1">Aplikasi Micro Saving dengan Metode Round-Up Transaction</p>
+            </div>
+
+            <div id="login-view" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Email Mahasiswa / Pengguna</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400"><i class="fa-regular fa-envelope"></i></span>
+                        <input type="email" id="login-email" value="marsya@student.unud.ac.id" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-all">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Kata Sandi</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400"><i class="fa-solid fa-lock"></i></span>
+                        <input type="password" id="login-password" value="12345678" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-all">
+                    </div>
+                </div>
+                <button onclick="handleLogin()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-100 transition-all mt-2">
+                    Masuk ke Dashboard <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+                <div class="text-center pt-3">
+                    <p class="text-xs text-slate-400">Gunakan kredensial dummy di atas untuk demo pengujian langsung.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-container" class="hidden flex min-h-screen bg-slate-50">
+        
+        <!-- NAVIGATION SIDEBAR PERMANEN (DESKTOP LAYER) -->
+        <aside class="w-72 bg-slate-900 text-slate-400 flex flex-col fixed inset-y-0 left-0 z-30 border-r border-slate-800">
+            <!-- Brand Logo Header -->
+            <div class="p-6 border-b border-slate-800 flex items-center gap-3">
+                <div class="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center text-white text-xl shadow-md">
+                    <i class="fa-solid fa-vault"></i>
+                </div>
+                <div>
+                    <span class="text-white font-bold text-lg tracking-wide block">OKANE APP</span>
+                    <span class="text-[10px] text-indigo-400 font-medium uppercase tracking-widest block">Fintech Platform</span>
+                </div>
+            </div>
+
+            <!-- User Profile Card Component -->
+            <div class="p-5 mx-4 my-4 bg-slate-800/50 border border-slate-800 rounded-xl">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 bg-gradient-to-tr from-emerald-400 to-teal-500 rounded-full flex items-center justify-center text-white font-bold text-sm">
+                        PM
+                    </div>
+                    <div class="overflow-hidden">
+                        <span class="text-slate-200 font-semibold text-sm block truncate" id="side-user-name">Ni Putu Marsya S.</span>
+                        <span class="text-xs text-slate-500 block truncate" id="side-user-nim">NIM: 2305551026</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Restrukturisasi Menu Navigasi Berkelompok -->
+            <nav class="flex-1 px-4 space-y-6 text-sm overflow-y-auto custom-scrollbar">
+                
+                <!-- KELOMPOK 1: MENU UTAMA -->
+                <div class="space-y-1.5 font-medium">
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2 px-4">Menu Utama</p>
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-xl transition-all text-white bg-indigo-600">
+                        <i class="fa-solid fa-chart-simple w-5 text-center text-base"></i> Ringkasan Utama
+                    </button>
+                    <button onclick="switchTab('simulate')" id="nav-simulate" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-xl transition-all hover:text-slate-200 hover:bg-slate-800/60">
+                        <i class="fa-solid fa-money-bill-transfer w-5 text-center text-base"></i> Simulasi Pembayaran
+                    </button>
+                    <button onclick="switchTab('goals')" id="nav-goals" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-xl transition-all hover:text-slate-200 hover:bg-slate-800/60">
+                        <i class="fa-solid fa-star w-5 text-center text-base"></i> Wishlist Impian
+                    </button>
+                    <button onclick="switchTab('analytics')" id="nav-analytics" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-xl transition-all hover:text-slate-200 hover:bg-slate-800/60">
+                        <i class="fa-solid fa-chart-pie w-5 text-center text-base"></i> Analisis Ringkasan
+                    </button>
+                </div>
+
+                <!-- KELOMPOK 2: PENGATURAN & LAYANAN (MORE SUB-MENU) -->
+                <div class="space-y-1.5 font-medium">
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2 px-4">Pengaturan & Lainnya (More)</p>
+                    <button onclick="switchTab('settings')" id="nav-settings" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-xl transition-all hover:text-slate-200 hover:bg-slate-800/60">
+                        <i class="fa-solid fa-sliders w-5 text-center text-base"></i> Pengaturan Aturan
+                    </button>
+                    <button onclick="handleToggleTheme()" id="nav-theme" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-xl transition-all hover:text-slate-200 hover:bg-slate-800/60">
+                        <i class="fa-solid fa-circle-half-stroke w-5 text-center text-base"></i> Tema Aplikasi
+                    </button>
+                    <button onclick="handleTriggerSidebarNotif()" id="nav-side-notif" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-xl transition-all hover:text-slate-200 hover:bg-slate-800/60">
+                        <i class="fa-solid fa-bell w-5 text-center text-base"></i> Notifikasi Log
+                    </button>
+                    <button onclick="handleTriggerSupport()" id="nav-support" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-xl transition-all hover:text-slate-200 hover:bg-slate-800/60">
+                        <i class="fa-solid fa-circle-question w-5 text-center text-base"></i> Pusat Bantuan
+                    </button>
+                </div>
+
+            </nav>
+
+            <!-- Footer Action: Logout -->
+            <div class="p-4 border-t border-slate-800 text-center">
+                <button onclick="handleLogout()" class="w-full py-2.5 bg-slate-800 hover:bg-rose-950/40 hover:text-rose-400 rounded-xl text-xs font-semibold transition-all">
+                    <i class="fa-solid fa-power-off mr-1.5"></i> Keluar Aplikasi
+                </button>
+            </div>
+        </aside>
+
+        <div class="flex-1 pl-72 flex flex-col min-h-screen">
+            
+            <header class="h-20 bg-white border-b border-slate-200 sticky top-0 z-20 px-8 flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900" id="current-page-title">Ringkasan Utama</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Sistem Integrasi Pembayaran Digital & Pencatatan Micro-Saving Otomatis</p>
+                </div>
+
+                <div class="flex items-center gap-6">
+                    <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span class="text-xs font-semibold text-slate-600">Sumber Terhubung: <span class="text-indigo-600 font-bold">E-Wallet Utama</span></span>
+                    </div>
+
+                    <div class="relative group">
+                        <button class="w-10 h-10 bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-xl flex items-center justify-center text-slate-600 relative transition-all">
+                            <i class="fa-regular fa-bell text-lg"></i>
+                            <span class="absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full hidden" id="notif-badge"></span>
+                        </button>
+                        <div class="absolute right-0 top-full mt-2 w-80 bg-white rounded-xl shadow-xl border border-slate-100 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-200 p-4 z-50">
+                            <h4 class="font-bold text-sm text-slate-900 border-b border-slate-100 pb-2 mb-2 flex justify-between items-center">
+                                <span>Notifikasi Log Terbaru</span>
+                                <span class="text-[10px] bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-full font-medium">Real-time</span>
+                            </h4>
+                            <div class="space-y-2.5 max-h-60 overflow-y-auto custom-scrollbar text-xs" id="notif-list-box">
+                                <p class="text-slate-400 text-center py-4">Belum ada aktivitas transaksi terdeteksi saat ini.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="flex-1 p-8">
+
+                <div id="roundup-alert-toast" class="hidden transform translate-y-4 opacity-0 fixed bottom-6 right-6 z-50 bg-slate-900 text-white p-4 rounded-xl shadow-2xl flex items-start gap-3 border border-slate-800 max-w-md transition-all duration-500">
+                    <div class="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center text-slate-900 text-base flex-shrink-0 mt-0.5">
+                        <i class="fa-solid fa-sparkles"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h5 class="font-bold text-sm text-white">Mekanisme Round-Up Berhasil!</h5>
+                        <p class="text-xs text-slate-400 mt-0.5" id="toast-message-content">Selisih pembulatan transaksi otomatis dialokasikan masuk ke rekening Saving Vault.</p>
+                    </div>
+                    <button onclick="hideToastAlert()" class="text-slate-500 hover:text-white text-sm"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <!-- ======================================================================= -->
+                <!-- SCENE: HALAMAN DEDIKASI LOG NOTIFIKASI -->
+                <!-- ======================================================================= -->
+                <div id="scene-notifications" class="hidden space-y-6 animate-fade-in">
+                    <!-- Header Ringkas Halaman -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex justify-between items-center">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-lg">Pusat Pesan & Audit Log</h3>
+                            <p class="text-xs text-slate-400 mt-1">Memantau integritas status transaksi finansial...</p>
+                        </div>
+                        <button onclick="state.notifications = []; saveDataToDatabase(); renderAllAppViews();" class="px-3.5 py-1.5 bg-rose-50 text-rose-600 border border-rose-200 rounded-xl text-xs font-bold hover:bg-rose-100 transition-all">
+                            Bersihkan Log
+                        </button>
+                    </div>
+
+                    <!-- Tempat List Notifikasi Di-render -->
+                    <div id="page-notif-list" class="space-y-3"></div>
+                </div> <!-- <--- TARUH DI BAWAH DIV PENUTUP SCENE NOTIFIKASI INI -->
+
+
+                <!-- ======================================================================= -->
+                <!-- SCENE BARU: PUSAT BANTUAN (PASTE DI SINI) -->
+                <!-- ======================================================================= -->
+                <div id="scene-support" class="hidden space-y-6 animate-fade-in">
+                    <!-- Header Page -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+                        <h3 class="font-bold text-slate-900 text-lg">Pusat Bantuan & Dukungan Teknis</h3>
+                        <p class="text-xs text-slate-400 mt-1">Cari solusi cepat atau hubungi tim administrator sistem OKANE APP.</p>
+                    </div>
+
+                    <!-- Grid Kartu Kategori Utama -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="p-5 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col items-start space-y-2">
+                            <div class="w-9 h-9 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center text-lg mb-1">
+                                <i class="fa-solid fa-code"></i>
+                            </div>
+                            <h4 class="text-sm font-bold text-slate-800">Integrasi & API</h4>
+                            <p class="text-xs text-slate-400 leading-relaxed">Kendala sinkronisasi data, validasi checksum, dan keamanan endpoint platform.</p>
+                        </div>
+                        <div class="p-5 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col items-start space-y-2">
+                            <div class="w-9 h-9 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center text-lg mb-1">
+                                <i class="fa-solid fa-wallet"></i>
+                            </div>
+                            <h4 class="text-sm font-bold text-slate-800">Simulasi E-Wallet</h4>
+                            <p class="text-xs text-slate-400 leading-relaxed">Panduan alur pembayaran otomatis, pengujian batas saldo, dan mutasi virtual.</p>
+                        </div>
+                        <div class="p-5 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col items-start space-y-2">
+                            <div class="w-9 h-9 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-lg mb-1">
+                                <i class="fa-solid fa-shield-halved"></i>
+                            </div>
+                            <h4 class="text-sm font-bold text-slate-800">Keamanan Akun</h4>
+                            <p class="text-xs text-slate-400 leading-relaxed">Pengaturan aturan platform sandbox, enkripsi lokal, dan integritas data log.</p>
+                        </div>
+                    </div>
+
+                    <!-- Bagian FAQ -->
+                    <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
+                        <h4 class="text-sm font-bold text-slate-800 mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-question text-indigo-500"></i> Pertanyaan yang Sering Diajukan (FAQ)
+                        </h4>
+                        
+                        <div class="space-y-4 divide-y divide-slate-100">
+                            <!-- FAQ 1 -->
+                            <div class="pt-4 first:pt-0">
+                                <h5 class="font-semibold text-indigo-600 text-xs">Bagaimana cara mengatasi kegagalan sinkronisasi checksum API?</h5>
+                                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                                    Jika sistem mendeteksi ketidakcocokan hash/checksum saat sinkronisasi, silakan lakukan pembersihan log aktivitas pada menu <strong>Notifikasi Log</strong> terlebih dahulu. Jika masalah persisten, segera hubungi <strong>Administrator Akademik</strong> untuk validasi ulang database lokal.
+                                </p>
+                            </div>
+
+                            <!-- FAQ 2 -->
+                            <div class="pt-4">
+                                <h5 class="font-semibold text-indigo-600 text-xs">Bagaimana cara mengubah status koneksi "Sumber Terhubung"?</h5>
+                                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                                    Status koneksi E-Wallet Utama di pojok kanan atas diatur secara otomatis berdasarkan status session API mock-up simulator pembayaran yang sedang aktif di sistem.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kontak Admin Card -->
+                    <div class="p-5 bg-indigo-50 border border-indigo-100 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div>
+                            <h4 class="text-xs font-bold text-indigo-900">Butuh Bantuan Lebih Lanjut?</h4>
+                            <p class="text-[11px] text-indigo-600/80 mt-0.5">Kirim laporan langsung ke tim pengembang akademik jika mendeteksi bug kode sandboxing khusus.</p>
+                        </div>
+                        <a href="mailto:admin.akademik@university.ac.id" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition-all shadow-xs shrink-0">
+                            Hubungi Admin
+                        </a>
+                    </div>
+                </div>
+                
+               <!-- SCENE DASHBOARD: INTEGRATED MULTI-COLUMN LAYOUT -->
+                <div id="scene-dashboard" class="w-full space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                        
+                        <!-- ================= KOLOM KIRI & TENGAH (lg:col-span-2) ================= -->
+                        <div class="lg:col-span-2 space-y-6">
+                            
+                            <!-- Baris Atas: Kartu Saldo & Pintasan Transaksi Cepat -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                
+                                <!-- Komponen Kartu Saldo Utama -->
+                                <div class="p-6 rounded-2xl bg-gradient-to-br from-indigo-600 to-indigo-800 text-white shadow-sm relative overflow-hidden flex flex-col justify-between min-h-[160px]">
+                                    <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
+                                    <div>
+                                        <p class="text-xs font-medium text-indigo-200 uppercase tracking-wider">Total Saldo Tersedia</p>
+                                        <h3 class="text-3xl font-bold mt-1.5 tracking-tight" id="dash-total-balance">Rp 2.500.000</h3>
+                                    </div>
+                                    <div class="flex justify-between items-center text-xs text-indigo-100 border-t border-indigo-500/30 pt-3 mt-4">
+                                        <div>
+                                            <p class="text-[9px] uppercase text-indigo-300 tracking-wider">Nomor Rekening</p>
+                                            <p class="font-mono mt-0.5">8839 **** 1026</p>
+                                        </div>
+                                        <div class="text-right">
+                                            <p class="text-[9px] uppercase text-indigo-300 tracking-wider">Tipe Akun</p>
+                                            <p class="font-semibold mt-0.5">Premium Tier</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Komponen Pintasan Transaksi Cepat (Alur Dibedakan) -->
+                                <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col justify-between min-h-[160px]">
+                                    <div>
+                                        <h4 class="text-sm font-bold text-slate-800">Pintasan Transaksi</h4>
+                                        <p class="text-xs text-slate-400 mt-0.5">Akses instan fitur simulasi pengiriman dana</p>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-3 mt-4">
+                                        <!-- Mengarah ke Simulasi Kirim Uang -->
+                                        <button onclick="bukaSimulasiTransaksi('send')" class="flex flex-col items-center justify-center p-3 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 border border-slate-200 rounded-xl transition-all group">
+                                            <div class="w-9 h-9 bg-emerald-100 text-emerald-600 rounded-lg flex items-center justify-center text-base mb-1.5 group-hover:scale-105 transition-all">
+                                                <i class="fa-solid fa-paper-plane"></i>
+                                            </div>
+                                            <span class="text-xs font-semibold text-slate-700">Send Money</span>
+                                        </button>
+                                        <!-- Mengarah ke Simulasi Bayar Tagihan -->
+                                        <button onclick="bukaSimulasiTransaksi('bill')" class="flex flex-col items-center justify-center p-3 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 border border-slate-200 rounded-xl transition-all group">
+                                            <div class="w-9 h-9 bg-amber-100 text-amber-600 rounded-lg flex items-center justify-center text-base mb-1.5 group-hover:scale-105 transition-all">
+                                                <i class="fa-solid fa-file-invoice-dollar"></i>
+                                            </div>
+                                            <span class="text-xs font-semibold text-slate-700">Pay Bill</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Panel Grafik Arus Kas (Statistics - Aktif & Responsif - Diletakkan Full-Width di Bawah Grid) -->
+                            <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                                <div class="flex justify-between items-center mb-6">
+                                    <div>
+                                        <h4 class="text-sm font-bold text-slate-800">Analisis Arus Kas (Statistics)</h4>
+                                        <p class="text-xs text-slate-400 mt-0.5">Visualisasi komparatif real-time pemasukan vs pengeluaran</p>
+                                    </div>
+                                    <!-- Tombol Filter Berfungsi -->
+                                    <div class="flex items-center gap-1.5 text-xs bg-slate-100 p-1 rounded-lg border border-slate-200">
+                                        <button id="btn-chart-bulanan" onclick="ubahFilterGrafik('bulanan')" class="px-2.5 py-1 rounded-md font-semibold transition-all bg-white text-slate-800 shadow-xs">Bulanan</button>
+                                        <button id="btn-chart-mingguan" onclick="ubahFilterGrafik('mingguan')" class="px-2.5 py-1 rounded-md font-semibold transition-all text-slate-400 hover:text-slate-600">Mingguan</button>
+                                    </div>
+                                </div>
+                                
+                                <div class="h-60 bg-slate-50 rounded-xl border border-slate-100 flex flex-col items-center justify-center relative overflow-hidden">
+                                    <!-- Gridlines Background -->
+                                    <div class="absolute inset-0 grid grid-rows-4 p-4 opacity-40 pointer-events-none">
+                                        <div class="border-b border-slate-200"></div>
+                                        <div class="border-b border-slate-200"></div>
+                                        <div class="border-b border-slate-200"></div>
+                                        <div></div>
+                                    </div>
+                                    
+                                    <!-- Wadah Utama Batang Diagram (Akan Dirender Dinamis oleh JS) -->
+                                    <div id="dash-chart-bars-container" class="flex items-end justify-center gap-6 h-40 w-full absolute bottom-4 px-4">
+                                        <!-- Diisi otomatis oleh fungsi renderGrafikStatistik() -->
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div> <!-- PINCIAN SEKAT PENUTUP KANAN-KIRI SINKRON -->
+
+                        <!-- ================= KOLOM KANAN (FEED SIDEBAR - BERDAMPINGAN) ================= -->
+                        <div class="space-y-6">
+                            
+                            <!-- Panel 1: Transaction History -->
+                            <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col h-[240px]">
+                                <div class="flex justify-between items-center mb-4">
+                                    <h4 class="text-sm font-bold text-slate-800">Transaction History</h4>
+                                    <button onclick="switchTab('analytics')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 transition-colors">Lihat Semua</button>
+                                </div>
+                                <div class="flex-1 overflow-y-auto space-y-2.5 pr-1 custom-scrollbar text-xs" id="dash-transaction-feed">
+                                    <!-- Diisi otomatis melalui renderDashboardFeeds() -->
+                                </div>
+                            </div>
+
+                            <!-- Panel 2: Saving Goals Target -->
+                            <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col h-[240px]">
+                                <div class="flex justify-between items-center mb-4">
+                                    <h4 class="text-sm font-bold text-slate-800">Saving Goals Target</h4>
+                                    <button onclick="switchTab('goals')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 transition-colors">Kelola</button>
+                                </div>
+                                <div class="flex-1 overflow-y-auto space-y-4 pr-1 custom-scrollbar" id="dash-goals-feed">
+                                    <!-- Diisi otomatis melalui renderDashboardFeeds() -->
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <div id="scene-simulate" class="hidden space-y-8 animate-fade-in">
+                    <div class="max-w-2xl bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6 mx-auto">
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-lg">Simulasikan Pengeluaran / Pembayaran Digital</h4>
+                            <p class="text-xs text-slate-400 mt-1">Gunakan formulir simulasi ini untuk mendemonstrasikan bagaimana sistem mendeteksi nominal transaksi pembayaran, menghitung nilai pembulatan otomatis ke atas, lalu menyalurkan selisihnya ke celengan digital Anda tanpa disadari.</p>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nama Keperluan Transaksi / Toko Merchant</label>
+                                <input type="text" id="sim-description" placeholder="Contoh: Kopi Susu Starbucks Sudirman, Bayar Listrik Kost" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-all">
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Pilih Prioritas Wishlist (Tujuan Tabungan)</label>
+                                    <select id="sim-wishlist-target" onchange="calculateLivePreviewRoundUp()" class="w-full px-4 py-2.5 bg-indigo-50 border border-indigo-200 text-indigo-900 rounded-xl text-sm font-semibold focus:outline-none focus:border-indigo-500 focus:bg-white transition-all mb-4">
+                                        <option value="">-- Otomatis (Gunakan Aturan Round-Up Dasar) --</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Kategori Transaksi</label>
+                                    <select id="sim-category" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-all">
+                                    <option value="makanan">Makanan & Minuman</option>
+                                    <option value="transportasi">Transportasi</option>
+                                    <option value="tagihan">Tagihan & Utilitas</option>
+                                    <option value="belanja">Belanja Bulanan</option>
+                                    <option value="hiburan">Hiburan / Lifestyle</option>
+                                </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nominal Transaksi Asli (Rupiah)</label>
+                                    <input type="number" id="sim-amount" oninput="calculateLivePreviewRoundUp()" placeholder="Masukkan angka acak ganjil, misal: 14500" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold tracking-wide focus:outline-none focus:border-indigo-500 focus:bg-white transition-all">
+                                </div>
+                            </div>
+
+                            <div class="bg-indigo-50/60 rounded-xl p-5 border border-indigo-100/80 space-y-3 text-sm">
+                                <h5 class="font-bold text-indigo-950 uppercase tracking-wider text-xs"><i class="fa-solid fa-magnifying-glass-dollar"></i> Live Preview Kalkulator Sistem</h5>
+                                <div class="flex justify-between items-center text-slate-600">
+                                    <span>Nominal Pembayaran Riil:</span>
+                                    <span class="font-semibold text-slate-900" id="preview-raw-amount">Rp 0</span>
+                                </div>
+                                <div class="flex justify-between items-center text-slate-600">
+                                    <span>Aturan Pembulatan Berjalan:</span>
+                                    <span class="font-semibold text-indigo-700" id="preview-rule-applied">Kelipatan Rp 1.000</span>
+                                </div>
+                                <div class="flex justify-between items-center text-slate-600 border-t border-indigo-100 pt-2 font-bold">
+                                    <span class="text-indigo-950">Selisih Ditabung Otomatis:</span>
+                                    <span class="text-base text-emerald-600" id="preview-saved-amount">Rp 0</span>
+                                </div>
+                            </div>
+
+                            <button onclick="executeSimulatedTransaction()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl shadow-md transition-all">
+                                <i class="fa-solid fa-badge-check mr-1.5"></i> Eksekusi Bayar & Tabung Otomatis
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="scene-goals" class="hidden space-y-8 animate-fade-in">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-base">Alokasi Target Tabungan Berdasarkan Prioritas Impelementasi</h4>
+                            <p class="text-xs text-slate-400">Seluruh akumulasi dana celengan mikro Anda dapat dispesifikasikan untuk mencapai target di bawah ini.</p>
+                        </div>
+                        <button onclick="toggleNewGoalForm(true)" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl shadow transition-all">
+                            <i class="fa-solid fa-plus mr-1"></i> Tambah Target Impian Baru
+                        </button>
+                    </div>
+
+                    <div id="new-goal-form-wrapper" class="hidden max-w-xl mx-auto bg-white p-6 rounded-xl border border-slate-200 shadow-md space-y-4">
+                        <h5 class="font-bold text-sm text-slate-900 border-b pb-2"><i class="fa-solid fa-bullseye text-indigo-600"></i> Form Tambah Sasaran Menabung</h5>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Nama Target / Barang Impian</label>
+                                <input type="text" id="goal-title-input" placeholder="Misal: Beli Ssd Eksternal Kuliah, Tiket Konser Nexfest" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-indigo-500 transition-all">
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Target Dana (Rp)</label>
+                                    <input type="number" id="goal-target-input" placeholder="Misal: 1000000" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-indigo-500 transition-all">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Microsaving per Transaksi (Rp)</label>
+                                    <input type="number" id="goal-saving-tx-input" placeholder="Misal: 5000" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-indigo-500 transition-all">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Batas Waktu</label>
+                                    <input type="date" id="goal-date-input" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-indigo-500 transition-all">
+                                </div>
+                            </div>
+                            <div class="flex justify-end gap-2 pt-2 text-xs">
+                                <button onclick="toggleNewGoalForm(false)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg font-medium text-slate-600">Batal</button>
+                                <button onclick="saveNewGoalItem()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow">Simpan Sasaran</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="goals-main-cards-grid">
+                    </div>
+                </div>
+
+                <div id="scene-analytics" class="hidden space-y-8 animate-fade-in">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+                            <span class="text-xs text-slate-400 font-bold uppercase tracking-wider block">Total Frekuensi Pembulatan</span>
+                            <h4 class="text-3xl font-extrabold text-indigo-950" id="chart-total-count">0 Kali</h4>
+                            <p class="text-xs text-slate-400">Total deteksi otomatisasi dari seluruh transaksi digital.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+                            <span class="text-xs text-slate-400 font-bold uppercase tracking-wider block">Rata-rata Menabung Per Transaksi</span>
+                            <h4 class="text-3xl font-extrabold text-emerald-600" id="chart-average-amount">Rp 0</h4>
+                            <p class="text-xs text-slate-400">Efisiensi nominal sisa kembalian semu yang diselamatkan.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+                            <span class="text-xs text-slate-400 font-bold uppercase tracking-wider block">Estimasi Tabungan Tahunan</span>
+                            <h4 class="text-3xl font-extrabold text-slate-900" id="chart-projection-year">Rp 0</h4>
+                            <p class="text-xs text-slate-400">Proyeksi pertumbuhan dana jika konsistensi dipertahankan.</p>
+                        </div>
+                    </div>
+
+                    <!-- SEKSI GRAFIK BARU (GRID BERPASANGAN) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <!-- 1. Tren Akumulasi Pertumbuhan Tabungan (Line Chart) -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-base">Tren Akumulasi Pertumbuhan Dana</h4>
+                                <p class="text-xs text-slate-400">Melihat visualisasi kenaikan saldo Saving Vault dari waktu ke waktu</p>
+                            </div>
+                            <div class="h-64 relative">
+                                <canvas id="trendLineChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- 2. Distribusi Kategori Pengeluaran (Doughnut Chart) -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-base">Alokasi Distribusi Sektor Kategori</h4>
+                                <p class="text-xs text-slate-400">Memetakan sektor penyumbang pembulatan otomatis terbesar</p>
+                            </div>
+                            <div class="h-64 relative flex justify-center items-center">
+                                <canvas id="categoryDoughnutChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="scene-settings" class="hidden space-y-8 animate-fade-in">
+                    <div class="max-w-2xl bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-8 mx-auto">
+                        <div class="flex justify-between items-center border-b border-slate-100 pb-6">
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-base">Status Fitur Otomatisasi Pembulatan (Round-Up)</h4>
+                                <p class="text-xs text-slate-400 mt-0.5">Aktifkan atau matikan pendeteksian selisih transaksi kapan saja.</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="settings-toggle-active" onchange="updateRuleTogglesState()" checked class="sr-only peer">
+                                <div class="w-14 h-7 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                            </label>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-sm">Konfigurasi Skala Level Kelipatan Pembulatan</h4>
+                                <p class="text-xs text-slate-400 mt-0.5">Pilih tingkat kelipatan terdekat ke atas yang ingin digunakan untuk membulatkan setiap transaksi belanja Anda.</p>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <label onclick="changeLevelRule(500)" class="border-2 border-slate-100 rounded-xl p-4 flex items-start gap-3 cursor-pointer hover:border-indigo-100 transition-all text-sm block" id="card-opt-500">
+                                    <div class="mt-0.5 text-slate-400 text-indigo-600" id="radio-icon-500"><i class="fa-regular fa-circle-dot"></i></div>
+                                    <div>
+                                        <span class="font-bold text-slate-900 block">Pembulatan Rp 500</span>
+                                        <span class="text-xs text-slate-400 mt-0.5 block">Cocok untuk transaksi mikro nominal super kecil. (Misal: Rp 4.200 &rarr; Rp 4.500. Ditabung: Rp 300).</span>
+                                    </div>
+                                </label>
+
+                                <label onclick="changeLevelRule(1000)" class="border-2 border-indigo-600 bg-indigo-50/20 rounded-xl p-4 flex items-start gap-3 cursor-pointer hover:border-indigo-100 transition-all text-sm block" id="card-opt-1000">
+                                    <div class="mt-0.5 text-indigo-600" id="radio-icon-1000"><i class="fa-solid fa-circle-dot"></i></div>
+                                    <div>
+                                        <span class="font-bold text-slate-900 block">Pembulatan Rp 1.000</span>
+                                        <span class="text-xs text-slate-400 mt-0.5 block">Level standar direkomendasikan untuk Gen Z. (Misal: Rp 14.200 &rarr; Rp 15.000. Ditabung: Rp 800).</span>
+                                    </div>
+                                </label>
+
+                                <label onclick="changeLevelRule(5000)" class="border-2 border-slate-100 rounded-xl p-4 flex items-start gap-3 cursor-pointer hover:border-indigo-100 transition-all text-sm block" id="card-opt-5000">
+                                    <div class="mt-0.5 text-slate-400" id="radio-icon-5000"><i class="fa-regular fa-circle"></i></div>
+                                    <div>
+                                        <span class="font-bold text-slate-900 block">Pembulatan Rp 5.000</span>
+                                        <span class="text-xs text-slate-400 mt-0.5 block">Akumulasi agresif agar tabungan cepat membengkak. (Misal: Rp 21.000 &rarr; Rp 25.000. Ditabung: Rp 4.000).</span>
+                                    </div>
+                                </label>
+
+                                <label onclick="changeLevelRule(10000)" class="border-2 border-slate-100 rounded-xl p-4 flex items-start gap-3 cursor-pointer hover:border-indigo-100 transition-all text-sm block" id="card-opt-10000">
+                                    <div class="mt-0.5 text-slate-400" id="radio-icon-10000"><i class="fa-regular fa-circle"></i></div>
+                                    <div>
+                                        <span class="font-bold text-slate-900 block">Pembulatan Rp 10.000</span>
+                                        <span class="text-xs text-slate-400 mt-0.5 block">Skala maksimal untuk penyimpanan akselerasi tinggi. (Misal: Rp 52.000 &rarr; Rp 60.000. Ditabung: Rp 8.000).</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL PENARIKAN DANA -->
+    <div id="modal-withdraw" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm px-4">
+        <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl p-6 border border-slate-100 space-y-4">
+            <h4 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                <i class="fa-solid fa-money-bill-wave text-indigo-600"></i> Tarik Tabungan Internal
+            </h4>
+            <p class="text-xs text-slate-500">Maksimum dana yang dapat dicairkan saat ini: <span id="modal-withdraw-max-label" class="font-bold text-slate-800">Rp 0</span></p>
+            <input type="number" id="withdraw-amount-input" placeholder="Masukkan nominal penarikan" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500">
+            <div class="flex justify-end gap-2 text-xs pt-2">
+                <button onclick="closeWithdrawModal()" class="px-3 py-2 bg-slate-100 text-slate-600 rounded-lg font-medium">Batal</button>
+                <button onclick="executeWithdrawalProcess()" class="px-3 py-2 bg-indigo-600 text-white rounded-lg font-semibold shadow">Konfirmasi Cairkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL GATEWAY SIMULASI INTERKONEKSI API MITRA (MASUKAN DOSEN KE-3) -->
+    <div id="modal-mitra-gateway" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 backdrop-blur-md px-4">
+        <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden p-6 text-center space-y-6">
+            
+            <!-- State 1: Proses Loading Sinkronisasi Jaringan Mitra -->
+            <div id="mitra-loading-state" class="space-y-4 py-6">
+                <div class="relative inline-flex">
+                    <div class="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+                    <div class="w-12 h-12 border-4 border-indigo-200 rounded-full absolute top-0 left-0 -z-10"></div>
+                </div>
+                <div class="space-y-1">
+                    <h5 class="text-sm font-bold text-slate-800 tracking-tight">Memproses Pembayaran via API Mitra...</h5>
+                    <p class="text-[11px] text-slate-400">Sedang melakukan enkripsi transaksi & kalkulasi otomatis regulasi Microsaving.</p>
+                </div>
+                <div class="bg-slate-50 text-[10px] text-indigo-600 font-mono p-2 rounded-lg border border-slate-100 max-w-xs mx-auto">
+                    POST /api/v1/mitra-gateway/checkout HTTP/1.1
+                </div>
+            </div>
+
+            <!-- State 2: Callback Response Sukses dari Mitra -->
+            <div id="mitra-success-state" class="hidden space-y-4 py-4">
+                <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-3xl mx-auto shadow-lg shadow-emerald-100 animate-scale-up">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div class="space-y-1">
+                    <h5 class="text-base font-bold text-slate-900">Validasi Pembayaran Sukses!</h5>
+                    <p class="text-xs text-slate-500" id="mitra-success-desc">Dana berhasil diteruskan ke merchant mitra tujuan.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MODAL POPUP: RIWAYAT TRANSAKSI LENGKAP (LIHAT SEMUA) -->
+    <div id="modal-riwayat-lengkap" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh] animate-in fade-in zoom-in-95 duration-200">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <div>
+                    <h3 class="font-bold text-slate-900 text-base">Seluruh Riwayat Transaksi</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Daftar lengkap mutasi log finansial berjalan Anda</p>
+                </div>
+                <button onclick="tutupModalRiwayat()" class="w-8 h-8 rounded-lg bg-slate-200/60 text-slate-500 hover:bg-slate-200 hover:text-slate-700 flex items-center justify-center transition-all">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-1">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                                <th class="pb-3">Detail Transaksi</th>
+                                <th class="pb-3">Kategori</th>
+                                <th class="pb-3 text-right">Nominal</th>
+                                <th class="pb-3 text-right">Micro-Saving</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modal-transaction-rows" class="text-xs text-slate-600 divide-y divide-slate-100">
+                            <!-- Baris data diisi otomatis lewat JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Library Chart.js untuk Elevasi Visual Grafik -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- ======================================================== -->
+    <!-- TARUH DI SINI: Library Midtrans Snap Sandbox -->
+    <!-- ======================================================== -->
+    <script type="text/javascript"
+    src="https://app.sandbox.midtrans.com/snap/snap.js"
+    data-client-key="YOUR_MIDTRANS_CLIENT_KEY"></script>
+
+    <!-- Menghubungkan file JavaScript Eksternal -->
+    <script src="script.js"></script>
+</body>
+</html>
