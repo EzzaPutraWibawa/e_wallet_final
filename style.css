@@ -12,3 +12,46 @@ body {
     background: #cbd5e1;
     border-radius: 4px;
 }
+
+/* Dark Mode Theme Support */
+html.dark body,
+html.dark #app-container,
+html.dark main {
+    background-color: #0f172a !important;
+    color: #e2e8f0;
+}
+
+html.dark header {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+}
+
+html.dark .bg-white {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-100 {
+    background-color: #0f172a !important;
+    border-color: #334155 !important;
+}
+
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-slate-700,
+html.dark .text-indigo-950 {
+    color: #f1f5f9 !important;
+}
+
+html.dark .text-slate-600,
+html.dark .text-slate-500 {
+    color: #94a3b8 !important;
+}
+
+html.dark input,
+html.dark select {
+    background-color: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+}

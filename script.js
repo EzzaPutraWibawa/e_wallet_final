@@ -148,6 +148,12 @@ if (!state.uiContext) {
 // Fungsi Database Lokal yang Diperkuat dengan BackendEngine
 function loadDataFromDatabase() {
     state = BackendEngine.loadFromStorage(DEFAULT_STATE);
+    if (!state.uiContext) {
+        state.uiContext = { filterGrafik: 'bulanan' };
+    }
+    if (!Array.isArray(state.notifications)) {
+        state.notifications = [];
+    }
 }
 
 function saveDataToDatabase() {
@@ -216,8 +222,10 @@ function switchTab(tabId) {
     const activeScene = document.getElementById('scene-' + tabId);
     if (activeScene) activeScene.classList.remove('hidden');
     
-    // Perbaikan selektor nav aktif agar tombol support bawah juga ikut berwarna Indigo saat aktif
-    const activeNav = document.getElementById('nav-' + tabId) || document.getElementById('nav-side-notif');
+    // Perbaikan selektor nav aktif
+    const activeNav = tabId === 'notifications'
+        ? document.getElementById('nav-side-notif')
+        : document.getElementById('nav-' + tabId);
     if (activeNav) activeNav.className = "w-full flex items-center gap-3.5 px-4 py-2.5 rounded-xl transition-all text-white bg-indigo-600";
 
     // 4. Update Judul Halaman di Atas
@@ -248,56 +256,33 @@ function handleTriggerSidebarNotif() {
 }
 
 function handleToggleTheme() {
-    // 1. Aktifkan/nonaktifkan class 'dark' di elemen paling atas (HTML) untuk standar Tailwind
     const isDark = document.documentElement.classList.toggle('dark');
-    
-    // 2. Fallback Efek Instan: Jika elemen HTML kamu belum dipasangi class utility dark: dari Tailwind,
-    // kita paksa ubah warna latar belakang body/container utama lewat style DOM agar langsung berubah hitam.
-    const appContainer = document.getElementById('app-container');
-    const mainContentArea = document.querySelector('.flex-1.bg-slate-50') || document.querySelector('main');
-    
     if (isDark) {
-        // Mode Gelap (Dark Mode)
-        if (appContainer) appContainer.style.backgroundColor = '#0f172a'; // bg-slate-900
-        if (mainContentArea) {
-            mainContentArea.style.backgroundColor = '#1e293b'; // bg-slate-800
-            mainContentArea.style.color = '#f8fafc'; // text-slate-50
-        }
         pushSystemNotification("[Sistem Tema] Mode Gelap (Dark Mode) berhasil diterapkan.");
     } else {
-        // Kembali ke Mode Terang (Light Mode)
-        if (appContainer) appContainer.style.backgroundColor = '';
-        if (mainContentArea) {
-            mainContentArea.style.backgroundColor = '';
-            mainContentArea.style.color = '';
-        }
         pushSystemNotification("[Sistem Tema] Mode Terang (Light Mode) berhasil diterapkan.");
     }
-
-    // Hapus atau komentari alert lama agar tidak mengganggu setiap kali diklik
-    // alert("Simulasi Tema: Fitur penggantian skema warna (Dark/Light Mode) berhasil dijalankan!");
 }
 
 function handleTriggerSupport() {
-    // Jalankan fungsi switchTab bawaan aplikasimu untuk pindah ke view 'support'
-    switchTab('support'); 
+    switchTab('support');
 }
 
-// [SINKRONISASI REVISI]: REVISI RUANG LINGKUP 1 - PEMBEDAAN ALUR KIRIM UANG & TAGIHAN
+// [SINKRONISASI REVISI]: PEMBEDAAN ALUR KIRIM UANG & TAGIHAN
 function bukaSimulasiTransaksi(jenis) {
-    switchTab('simulate'); 
-    
-    const selectJenisForm = document.getElementById('sim-wishlist-target') || document.querySelector('select');
-    const inputNominal = document.getElementById('sim-amount-input') || document.querySelector('input[type="number"]');
-    
-    if (selectJenisForm) {
-        if (jenis === 'send') {
-            console.log("Alur Terpilih: Kirim Uang Eksternal");
-            if (inputNominal) inputNominal.placeholder = "Masukkan nominal transfer (cth: 50000)";
-        } else if (jenis === 'bill') {
-            console.log("Alur Terpilih: Pembayaran Tagihan Bulanan");
-            if (inputNominal) inputNominal.placeholder = "Masukkan nominal tagihan air/listrik";
-        }
+    switchTab('simulate');
+
+    const descInput = document.getElementById('sim-description');
+    const inputNominal = document.getElementById('sim-amount');
+    const selectCat = document.getElementById('sim-category');
+
+    if (jenis === 'send') {
+        if (descInput) descInput.placeholder = "Contoh: Transfer Dana ke Rekening Tujuan";
+        if (inputNominal) inputNominal.placeholder = "Masukkan nominal transfer (cth: 50000)";
+    } else if (jenis === 'bill') {
+        if (selectCat) selectCat.value = 'tagihan';
+        if (descInput) descInput.placeholder = "Contoh: Bayar Tagihan Listrik / Air Bulanan";
+        if (inputNominal) inputNominal.placeholder = "Masukkan nominal tagihan air/listrik";
     }
 }
 
@@ -436,10 +421,10 @@ function renderAllAppViews() {
     }
 
     renderDashboardFeeds();
-    renderAnalyticsCharts(); 
-    
-    // [PENCALONAN REVISI]: Menjalankan render grafik statistik dinamis kustom Anda
+    renderAnalyticsCharts();
     renderGrafikStatistik();
+    syncSettingsControls();
+    renderHeaderNotifications();
     // --- KODE BARU: RENDER HALAMAN NOTIFIKASI DEDIKASI ---
     const pageNotifContainer = document.getElementById('page-notif-list');
     if (pageNotifContainer) {
@@ -807,7 +792,7 @@ function executeSimulatedTransaction() {
     // Generate Order ID Unik untuk dikirim ke Midtrans
     const uniqueOrderId = "OKANE-" + Date.now();
 
-    // STEP 1: Ambil Snap Token dari Server Node.js Backend-mu
+    // STEP 1: Ambil Snap Token dari Server Node.js Backend (atau mode simulasi demo lokal)
     fetch('http://localhost:5001/api/v1/charge-transaction', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -819,36 +804,50 @@ function executeSimulatedTransaction() {
     })
     .then(response => response.json())
     .then(data => {
-        // Sembunyikan modal loading internal karena Pop-up Midtrans akan mengambil alih layar
-        if (mitraModal) mitraModal.classList.add('hidden');
-
-        if (!data.token) {
-            throw new Error("Gagal mendapatkan Snap Token dari server backend.");
+        if (data && data.token && window.snap) {
+            if (mitraModal) mitraModal.classList.add('hidden');
+            window.snap.pay(data.token, {
+                onSuccess: function () {
+                    prosesMutasiSistemOkane(desc, category, amount, roundUpAmount, roundedAmount, targetGoal, uniqueOrderId);
+                },
+                onPending: function () {
+                    alert("Pembayaran tertunda. Silakan selesaikan tagihan Anda di jaringan Midtrans.");
+                },
+                onError: function () {
+                    alert("Terjadi kesalahan sistem saat memproses transaksi pembayaran.");
+                },
+                onClose: function () {
+                    alert("Transaksi dibatalkan karena Anda menutup pop-up jendela Midtrans.");
+                }
+            });
+            return;
         }
 
-        // STEP 2: Eksekusi token ke library snap.js untuk memicu Pop-up Pembayaran Midtrans Asli
-        window.snap.pay(data.token, {
-            onSuccess: function(result){
-                /* Eksekusi mutasi lokal OKANE jika transaksi diselesaikan di pop-up Midtrans */
-                prosesMutasiSistemOkane(desc, category, amount, roundUpAmount, roundedAmount, targetGoal, uniqueOrderId);
-            },
-            onPending: function(result){
-                alert("Pembayaran tertunda. Silakan selesaikan tagihan Anda di jaringan Midtrans.");
-            },
-            onError: function(result){
-                alert("Terjadi kesalahan sistem saat memproses transaksi pembayaran.");
-            },
-            onClose: function(){
-                alert("Transaksi dibatalkan karena Anda menutup pop-up jendela Midtrans.");
-            }
-        });
+        // Mode Demo Lokal (jika Midtrans sandbox key belum dikonfigurasi)
+        runLocalMitraGatewayFallback(desc, category, amount, roundUpAmount, roundedAmount, targetGoal, uniqueOrderId);
     })
-    .catch(error => {
-        // Sembunyikan modal loading jika koneksi server gagal terhubung
-        if (mitraModal) mitraModal.classList.add('hidden');
-        console.error("Error Checkout:", error);
-        alert("Koneksi Gagal: Pastikan server Node.js kamu sudah berjalan dengan mengetik 'node server.js' di terminal!");
+    .catch(() => {
+        // Fallback otomatis ke simulasi modal gateway lokal jika server backend belum menyala
+        runLocalMitraGatewayFallback(desc, category, amount, roundUpAmount, roundedAmount, targetGoal, uniqueOrderId);
     });
+}
+
+function runLocalMitraGatewayFallback(desc, category, amount, roundUpAmount, roundedAmount, targetGoal, orderId) {
+    const mitraModal = document.getElementById('modal-mitra-gateway');
+    const loadingState = document.getElementById('mitra-loading-state');
+    const successState = document.getElementById('mitra-success-state');
+    const successDesc = document.getElementById('mitra-success-desc');
+
+    setTimeout(() => {
+        if (loadingState) loadingState.classList.add('hidden');
+        if (successState) successState.classList.remove('hidden');
+        if (successDesc) successDesc.innerText = `Pembayaran "${desc}" sebesar ${formatRupiah(amount)} berhasil disimulasikan.`;
+
+        setTimeout(() => {
+            if (mitraModal) mitraModal.classList.add('hidden');
+            prosesMutasiSistemOkane(desc, category, amount, roundUpAmount, roundedAmount, targetGoal, orderId);
+        }, 900);
+    }, 800);
 }
 
 // Fungsi pembantu terpisah untuk memproses database internal OKANE setelah verifikasi sukses
@@ -951,15 +950,16 @@ function updateRuleTogglesState() {
     renderAllAppViews();
 }
 
-function changeLevelRule(lvl) {
-    state.profile.roundUpLevel = lvl;
-    saveDataToDatabase();
-    
+function syncSettingsControls() {
+    const toggle = document.getElementById('settings-toggle-active');
+    if (toggle) toggle.checked = !!state.profile.roundUpActive;
+
     const levels = [500, 1000, 5000, 10000];
     levels.forEach(l => {
         const card = document.getElementById('card-opt-' + l);
         const icon = document.getElementById('radio-icon-' + l);
-        if(l === lvl) {
+        if (!card || !icon) return;
+        if (l === state.profile.roundUpLevel) {
             card.className = "border-2 border-indigo-600 bg-indigo-50/20 rounded-xl p-4 flex items-start gap-3 cursor-pointer hover:border-indigo-100 transition-all text-sm block";
             icon.innerHTML = `<i class="fa-solid fa-circle-dot text-indigo-600"></i>`;
         } else {
@@ -967,6 +967,11 @@ function changeLevelRule(lvl) {
             icon.innerHTML = `<i class="fa-regular fa-circle text-slate-400"></i>`;
         }
     });
+}
+
+function changeLevelRule(lvl) {
+    state.profile.roundUpLevel = lvl;
+    saveDataToDatabase();
     renderAllAppViews();
 }
 
@@ -1000,20 +1005,32 @@ function executeWithdrawalProcess() {
     pushSystemNotification(`Pencairan sukses! Dana tabungan senilai ${formatRupiah(amt)} dipindahkan kembali ke E-Wallet.`);
 }
 
-function pushSystemNotification(msg) {
+function renderHeaderNotifications() {
     const container = document.getElementById('notif-list-box');
-    if(!container) return;
-    
-    document.getElementById('notif-badge').classList.remove('hidden');
-    if(state.notifications.length === 0) container.innerHTML = "";
-    
+    const badge = document.getElementById('notif-badge');
+    if (!container) return;
+
+    if (!state.notifications || state.notifications.length === 0) {
+        if (badge) badge.classList.add('hidden');
+        container.innerHTML = `<p class="text-slate-400 text-center py-4">Belum ada aktivitas transaksi terdeteksi saat ini.</p>`;
+        return;
+    }
+
+    if (badge) badge.classList.remove('hidden');
+    container.innerHTML = [...state.notifications]
+        .reverse()
+        .slice(0, 10)
+        .map(msg => `<div class="p-2 bg-slate-50 border border-slate-100 rounded-lg text-slate-700 leading-normal"><p>&bull; ${msg}</p></div>`)
+        .join('');
+}
+
+function pushSystemNotification(msg) {
     state.notifications.push(msg);
     saveDataToDatabase();
-    
-    const div = document.createElement('div');
-    div.className = "p-2 bg-slate-50 border border-slate-100 rounded-lg text-slate-700 leading-normal";
-    div.innerHTML = `<p>&bull; ${msg}</p>`;
-    container.insertBefore(div, container.firstChild);
+    renderHeaderNotifications();
+
+    const pageNotifContainer = document.getElementById('page-notif-list');
+    if (pageNotifContainer) renderAllAppViews();
 }
 
 function showToastAlert(amount, merchant) {

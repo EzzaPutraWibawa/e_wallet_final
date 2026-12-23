@@ -49,7 +49,7 @@
         </div>
     </div>
 
-    <div id="app-container" class="hidden flex min-h-screen bg-slate-50">
+    <div id="app-container" class="hidden min-h-screen bg-slate-50">
         
         <!-- NAVIGATION SIDEBAR PERMANEN (DESKTOP LAYER) -->
         <aside class="w-72 bg-slate-900 text-slate-400 flex flex-col fixed inset-y-0 left-0 z-30 border-r border-slate-800">
@@ -279,12 +279,13 @@
                                     </div>
                                     <div class="flex justify-between items-center text-xs text-indigo-100 border-t border-indigo-500/30 pt-3 mt-4">
                                         <div>
-                                            <p class="text-[9px] uppercase text-indigo-300 tracking-wider">Nomor Rekening</p>
-                                            <p class="font-mono mt-0.5">8839 **** 1026</p>
+                                            <p class="text-[9px] uppercase text-indigo-300 tracking-wider">Saving Vault</p>
+                                            <p class="font-bold mt-0.5" id="val-saving-balance">Rp 125.000</p>
                                         </div>
                                         <div class="text-right">
-                                            <p class="text-[9px] uppercase text-indigo-300 tracking-wider">Tipe Akun</p>
-                                            <p class="font-semibold mt-0.5">Premium Tier</p>
+                                            <button onclick="openWithdrawModal()" class="px-3 py-1.5 bg-white/15 hover:bg-white/25 text-white rounded-lg text-[11px] font-semibold transition-all border border-white/20">
+                                                <i class="fa-solid fa-money-bill-wave mr-1"></i> Tarik Dana
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
@@ -354,7 +355,7 @@
                             <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col h-[240px]">
                                 <div class="flex justify-between items-center mb-4">
                                     <h4 class="text-sm font-bold text-slate-800">Transaction History</h4>
-                                    <button onclick="switchTab('analytics')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 transition-colors">Lihat Semua</button>
+                                    <button onclick="bukaModalRiwayat()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 transition-colors">Lihat Semua</button>
                                 </div>
                                 <div class="flex-1 overflow-y-auto space-y-2.5 pr-1 custom-scrollbar text-xs" id="dash-transaction-feed">
                                     <!-- Diisi otomatis melalui renderDashboardFeeds() -->
@@ -439,12 +440,17 @@
                 <div id="scene-goals" class="hidden space-y-8 animate-fade-in">
                     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
                         <div>
-                            <h4 class="font-bold text-slate-900 text-base">Alokasi Target Tabungan Berdasarkan Prioritas Impelementasi</h4>
+                            <h4 class="font-bold text-slate-900 text-base">Alokasi Target Tabungan Berdasarkan Prioritas Implementasi</h4>
                             <p class="text-xs text-slate-400">Seluruh akumulasi dana celengan mikro Anda dapat dispesifikasikan untuk mencapai target di bawah ini.</p>
                         </div>
-                        <button onclick="toggleNewGoalForm(true)" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl shadow transition-all">
-                            <i class="fa-solid fa-plus mr-1"></i> Tambah Target Impian Baru
-                        </button>
+                        <div class="flex items-center gap-2">
+                            <button onclick="openWithdrawModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl transition-all">
+                                <i class="fa-solid fa-money-bill-wave mr-1"></i> Tarik Dana
+                            </button>
+                            <button onclick="toggleNewGoalForm(true)" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl shadow transition-all">
+                                <i class="fa-solid fa-plus mr-1"></i> Tambah Target Impian Baru
+                            </button>
+                        </div>
                     </div>
 
                     <div id="new-goal-form-wrapper" class="hidden max-w-xl mx-auto bg-white p-6 rounded-xl border border-slate-200 shadow-md space-y-4">
@@ -452,7 +458,7 @@
                         <div class="space-y-3">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-500 mb-1">Nama Target / Barang Impian</label>
-                                <input type="text" id="goal-title-input" placeholder="Misal: Beli Ssd Eksternal Kuliah, Tiket Konser Nexfest" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-indigo-500 transition-all">
+                                <input type="text" id="goal-title-input" placeholder="Misal: Beli SSD Eksternal Kuliah, Tiket Konser" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-indigo-500 transition-all">
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                                 <div>
